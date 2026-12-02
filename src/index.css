@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "ninja-desk";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #fbfbf7;
+  --color-base-200: #e4e8f1;
+  --color-base-300: #d3d9e6;
+  --color-base-content: #1a2132;
+  --color-primary: #1a2132;
+  --color-primary-content: #ffffff;
+  --color-secondary: #25345c;
+  --color-secondary-content: #e9ecf5;
+  --color-accent: #e9b52b;
+  --color-accent-content: #3a2a00;
+  --color-neutral: #1c2846;
+  --color-neutral-content: #e9ecf5;
+  --color-info: #2b4fa8;
+  --color-info-content: #ffffff;
+  --color-success: #2f8a57;
+  --color-success-content: #ffffff;
+  --color-warning: #e9b52b;
+  --color-warning-content: #3a2a00;
+  --color-error: #c0462f;
+  --color-error-content: #ffffff;
+}
+
+@theme {
+  --font-display: "DotGothic16", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  --night: #1c2846;
+  --night-2: #25345c;
+  --night-line: #3a4a78;
+  --paper: #fbfbf7;
+  --ink: #1a2132;
+  --yama: #e9b52b;
+}
+
+html,
+body {
+  background-color: var(--night);
+  color: #e9ecf5;
+  font-family: var(--font-sans);
+  min-height: 100%;
+}
+
+/* 初級 K-1 のかくし文字（背景と同色にし、選択時のみ浮き出る） */
+.hidden-ink {
+  color: var(--paper);
+  user-select: text;
+}
+
+.hidden-ink::selection {
+  background-color: var(--ink);
+  color: var(--yama);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-fade {
+    animation: view-fade-in 0.18s ease-out;
+  }
+
+  @keyframes view-fade-in {
+    from {
+      opacity: 0.4;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
