@@ -59,3 +59,15 @@ npm run preview
   - **上級（★★★）**: 高校生〜／約10分（Base64・16進数/ASCII・コンソール・クエリ改ざん）
 - **端末推奨環境**
   - 初級 K-1 の隠し文字選択はマウス操作が最もスムーズなため、展示時はマウス付きPCを推奨します（タッチ端末では長押し選択で対応可能）。
+
+---
+
+## 4. GitHub Pages での公開手順
+
+`.github/workflows/deploy-pages.yml` により、`main` ブランチへのプッシュ時に自動でテスト・ビルド・GitHub Pages デプロイが実行されます。
+
+1. GitHub リポジトリの **Settings → Pages** を開く。
+2. **Build and deployment → Source** で **GitHub Actions** を選択する。
+3. 変更を `main` ブランチへマージしてプッシュする（または **Actions → Deploy to GitHub Pages → Run workflow** から手動実行する）。
+4. 単体・結合・E2E テストと本番ビルドがすべて通ると、公開 URL（`https://yoshiha3.github.io/nazotoki-campus/`）へデプロイされる。
+
