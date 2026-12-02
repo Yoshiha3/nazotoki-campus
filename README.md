@@ -2,6 +2,8 @@
 
 サイト探索型のWeb謎解き脱出ゲームです。画面内の偽ブラウザ（`https://ninja-net.ktc`）を操作し、URLの書き換え・HTMLソース閲覧・コンソール解析・ファイル拡張子変更・コード改変などを通じて、近大高専の公式サイトへたどり着くことを目指します。
 
+公開リンク: https://yoshiha3.github.io/nazotoki-campus/
+
 ## 技術スタック
 
 - **React (JavaScript)**
