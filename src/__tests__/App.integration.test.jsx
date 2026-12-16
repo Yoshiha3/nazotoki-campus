@@ -205,8 +205,9 @@ describe('App 結合テスト（4コース基盤）', () => {
     await user.click(screen.getByRole('tab', { name: 'コンソール' }));
     expect(screen.getByText(/GET \/admin 404 \(Not Found\)/)).toBeInTheDocument();
 
-    // A-2: 括弧・全角・読点付き別解で正解
+    // A-2: 2×2行列と2×1列ベクトルの表示を確認し、括弧・全角・読点付き別解で正解
     navigateByAddressBar('/adults/archive-7f3a/');
+    expect(screen.getByRole('group', { name: '行列と列ベクトルの積' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('行列とベクトルの積'), '（８、９）');
     await user.click(screen.getByRole('button', { name: '回答する' }));
     act(() => {

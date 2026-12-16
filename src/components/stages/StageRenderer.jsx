@@ -23,6 +23,32 @@ const STAGE_TYPE_COMPONENTS = {
   'query-gate': QueryGateStage,
 };
 
+function MatrixBracket({ rows }) {
+  const normalizedRows = rows.map((row) => (Array.isArray(row) ? row : [row]));
+  const cols = normalizedRows[0]?.length ?? 1;
+
+  return (
+    <div className="relative inline-flex items-center px-2.5 py-1.5 font-mono text-lg leading-snug text-base-content tabular-nums">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-2 rounded-l-[2px] border-y-2 border-l-2 border-[#2a3350]"
+      />
+      <div
+        className="grid gap-x-4 gap-y-1 text-right"
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(1.25ch, auto))` }}
+      >
+        {normalizedRows.flatMap((row, rIdx) =>
+          row.map((cell, cIdx) => <span key={`${rIdx}-${cIdx}`}>{cell}</span>),
+        )}
+      </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-2 rounded-r-[2px] border-y-2 border-r-2 border-[#2a3350]"
+      />
+    </div>
+  );
+}
+
 function StageBlocks({ blocks }) {
   if (!blocks || blocks.length === 0) {
     return null;
@@ -71,6 +97,28 @@ function StageBlocks({ blocks }) {
               className="inline-block max-w-full rounded-md border border-[#d5dae6] bg-[#eef1f8] px-4 py-3 font-mono text-base break-all text-base-content"
             >
               {block.text}
+            </div>
+          );
+        }
+
+        if (block.kind === 'matrix-product') {
+          const resultRows = block.result ?? block.matrix.map(() => '?');
+          return (
+            <div
+              key={index}
+              role="group"
+              aria-label="行列と列ベクトルの積"
+              className="inline-flex max-w-full flex-wrap items-center gap-3 rounded-lg border border-[#d5dae6] bg-white px-5 py-4"
+            >
+              <MatrixBracket rows={block.matrix} />
+              <span aria-hidden="true" className="font-mono text-lg text-[#66708c]">
+                ×
+              </span>
+              <MatrixBracket rows={block.vector} />
+              <span aria-hidden="true" className="font-mono text-lg text-[#66708c]">
+                =
+              </span>
+              <MatrixBracket rows={resultRows} />
             </div>
           );
         }
