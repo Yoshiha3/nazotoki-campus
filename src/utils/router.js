@@ -1,4 +1,5 @@
 export const DOMAIN = 'https://ninja-net.ktc';
+const VALID_DOMAIN_PREFIX = /^https?:\/\/ninja-net\.ktc(?=$|[/?])/i;
 
 /**
  * 仮想パスを比較用に正規化する（先頭スラッシュ付与・小文字化・末尾スラッシュ除去）。
@@ -30,10 +31,9 @@ export function normalizePath(rawPath) {
 export function parseUrl(input) {
   let raw = String(input ?? '').trim();
 
-  if (raw.toLowerCase().startsWith(DOMAIN)) {
-    raw = raw.slice(DOMAIN.length);
+  if (VALID_DOMAIN_PREFIX.test(raw)) {
+    raw = raw.replace(VALID_DOMAIN_PREFIX, '');
   }
-  raw = raw.replace(/^https?:\/\/[^/]+/i, '');
 
   const qIndex = raw.indexOf('?');
   const rawPath = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
