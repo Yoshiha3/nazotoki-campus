@@ -80,11 +80,11 @@ export default function FileExplorerStage({ config, onNavigate }) {
           return (
             <div
               key={file.id}
-              className="flex flex-wrap items-center gap-2 rounded-md border border-[#e1e4ec] bg-white px-2.5 py-2"
+              className="flex flex-wrap items-center gap-2 rounded-md border border-line-soft bg-white px-2.5 py-2"
             >
               <span
                 aria-hidden="true"
-                className="w-12 text-center font-mono text-[11px] text-[#66708c]"
+                className="w-12 text-center font-mono text-[11px] text-muted"
               >
                 {getExtensionIcon(ext)} {ext.toUpperCase()}
               </span>
@@ -98,14 +98,14 @@ export default function FileExplorerStage({ config, onNavigate }) {
               />
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center justify-center rounded border border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
+                className="inline-flex cursor-pointer items-center justify-center rounded border border-line-strong bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
                 onClick={() => handleOpen(index)}
               >
                 ひらく
               </button>
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center justify-center rounded border border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
+                className="inline-flex cursor-pointer items-center justify-center rounded border border-line-strong bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
                 onClick={() => handleRename(index)}
               >
                 なまえをかえる

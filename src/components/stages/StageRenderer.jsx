@@ -31,7 +31,7 @@ function MatrixBracket({ rows }) {
     <div className="relative inline-flex items-center px-2.5 py-1.5 font-mono text-lg leading-snug text-ink tabular-nums">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-2 rounded-l-[2px] border-y-2 border-l-2 border-[#2a3350]"
+        className="pointer-events-none absolute inset-y-0 left-0 w-2 rounded-l-[2px] border-y-2 border-l-2 border-code-border"
       />
       <div
         className="grid gap-x-4 gap-y-1 text-right"
@@ -43,7 +43,7 @@ function MatrixBracket({ rows }) {
       </div>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-2 rounded-r-[2px] border-y-2 border-r-2 border-[#2a3350]"
+        className="pointer-events-none absolute inset-y-0 right-0 w-2 rounded-r-[2px] border-y-2 border-r-2 border-code-border"
       />
     </div>
   );
@@ -61,7 +61,7 @@ function StageBlocks({ blocks }) {
           return (
             <div
               key={index}
-              className="rounded-lg border border-[#e1e4ec] bg-white p-5 leading-[2.4]"
+              className="rounded-lg border border-line-soft bg-white p-5 leading-[2.4]"
             >
               {block.before}
               <br />
@@ -76,14 +76,14 @@ function StageBlocks({ blocks }) {
           return (
             <div
               key={index}
-              className="max-w-[620px] overflow-x-auto rounded-lg border border-[#2a3350] bg-[#141b2e] p-4"
+              className="max-w-[620px] overflow-x-auto rounded-lg border border-code-border bg-code-bg p-4"
             >
               {block.label && (
-                <div className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9aa6c8]">
+                <div className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-night-muted">
                   {block.label}
                 </div>
               )}
-              <pre className="m-0 font-mono text-[13px] leading-relaxed text-[#dfe6ff]">
+              <pre className="m-0 font-mono text-[13px] leading-relaxed text-code-ink">
                 <code>{block.content}</code>
               </pre>
             </div>
@@ -94,7 +94,7 @@ function StageBlocks({ blocks }) {
           return (
             <div
               key={index}
-              className="inline-block max-w-full rounded-md border border-[#d5dae6] bg-[#eef1f8] px-4 py-3 font-mono text-base break-all text-ink"
+              className="inline-block max-w-full rounded-md border border-line bg-surface px-4 py-3 font-mono text-base break-all text-ink"
             >
               {block.text}
             </div>
@@ -108,14 +108,14 @@ function StageBlocks({ blocks }) {
               key={index}
               role="group"
               aria-label="行列と列ベクトルの積"
-              className="inline-flex max-w-full flex-wrap items-center gap-3 rounded-lg border border-[#d5dae6] bg-white px-5 py-4"
+              className="inline-flex max-w-full flex-wrap items-center gap-3 rounded-lg border border-line bg-white px-5 py-4"
             >
               <MatrixBracket rows={block.matrix} />
-              <span aria-hidden="true" className="font-mono text-lg text-[#66708c]">
+              <span aria-hidden="true" className="font-mono text-lg text-muted">
                 ×
               </span>
               <MatrixBracket rows={block.vector} />
-              <span aria-hidden="true" className="font-mono text-lg text-[#66708c]">
+              <span aria-hidden="true" className="font-mono text-lg text-muted">
                 =
               </span>
               <MatrixBracket rows={resultRows} />
@@ -158,7 +158,7 @@ export default function StageRenderer({
 
   if (resolved.kind === 'robots') {
     return (
-      <pre className="m-0 font-mono text-[13px] break-all whitespace-pre-wrap text-[#2a3350]">
+      <pre className="m-0 font-mono text-[13px] break-all whitespace-pre-wrap text-code-border">
         {ROBOTS_TXT_CONTENT}
       </pre>
     );
@@ -190,7 +190,7 @@ export default function StageRenderer({
       {isDirectMidStage && (
         <div
           role="note"
-          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e9b52b] bg-[#fff8e2] px-3.5 py-2.5 text-sm text-[#4a3700]"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-yama bg-yama-soft px-3.5 py-2.5 text-sm text-[#4a3700]"
         >
           <span>
             このコースのタイム計測はまだ始まっていません。ステージ1から始めると記録できます。
@@ -205,7 +205,7 @@ export default function StageRenderer({
         </div>
       )}
 
-      <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-[#66708c]">
+      <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-muted">
         {eyebrow}
       </div>
       <h2 className="mb-1.5 font-display text-[clamp(22px,4vw,30px)] leading-snug font-normal text-balance">

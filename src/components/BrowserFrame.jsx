@@ -82,7 +82,7 @@ export default function BrowserFrame({
         </button>
         <input
           type="text"
-          className="min-w-0 flex-1 rounded-full border border-[#b9c1d4] bg-white px-3 py-1.5 font-mono text-[13px] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-yama"
+          className="min-w-0 flex-1 rounded-full border border-line-strong bg-white px-3 py-1.5 font-mono text-[13px] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-yama"
           value={addressInput}
           onChange={(e) => setAddressInput(e.target.value)}
           onKeyDown={handleAddressKeyDown}
@@ -95,7 +95,7 @@ export default function BrowserFrame({
       <div
         role="tablist"
         aria-label="表示切替"
-        className="flex gap-0.5 overflow-x-auto border-b border-[#b9c1d4] bg-chrome-dark px-2.5"
+        className="flex gap-0.5 overflow-x-auto border-b border-line-strong bg-chrome-dark px-2.5"
       >
         {TABS.map((tab) => {
           const isSelected = activeTab === tab.id;
@@ -108,7 +108,7 @@ export default function BrowserFrame({
               className={`cursor-pointer rounded-t-md border-0 px-3.5 py-1.5 text-xs whitespace-nowrap transition-colors ${
                 isSelected
                   ? 'bg-paper font-bold text-ink'
-                  : 'bg-transparent text-[#66708c] hover:text-ink'
+                  : 'bg-transparent text-muted hover:text-ink'
               }`}
               onClick={() => onSelectTab(tab.id)}
             >
@@ -139,10 +139,10 @@ export default function BrowserFrame({
 
         {activeTab === 'src' && (
           <>
-            <div className="mb-1.5 text-[11px] tracking-[0.14em] text-[#66708c]">
+            <div className="mb-1.5 text-[11px] tracking-[0.14em] text-muted">
               view-source:{fullUrlWithDomain}
             </div>
-            <pre className="m-0 font-mono text-[13px] break-all whitespace-pre-wrap text-[#2a3350]">
+            <pre className="m-0 font-mono text-[13px] break-all whitespace-pre-wrap text-code-border">
               {splitHtmlComments(pageMeta.sourceHtml).map((part, idx) =>
                 part.isComment ? (
                   <span key={idx} className="font-semibold text-success">
@@ -158,7 +158,7 @@ export default function BrowserFrame({
 
         {activeTab === 'console' && (
           <>
-            <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-[#66708c]">
+            <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-muted">
               Console
             </div>
             {consoleLines.map(([level, text], idx) => (
@@ -168,11 +168,11 @@ export default function BrowserFrame({
                   level === 'error'
                     ? 'text-error'
                     : level === 'warn'
-                      ? 'text-[#9c6f00]'
+                      ? 'text-yama-deep'
                       : 'text-ink'
                 }`}
               >
-                <span className="inline-block min-w-[4.5em] text-[#66708c]">{level}</span>
+                <span className="inline-block min-w-[4.5em] text-muted">{level}</span>
                 {text}
               </div>
             ))}
@@ -181,16 +181,16 @@ export default function BrowserFrame({
 
         {activeTab === 'hint' && (
           <>
-            <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-[#66708c]">
+            <div className="mb-1.5 text-[11px] uppercase tracking-[0.14em] text-muted">
               ヒント
             </div>
             <h2 className="mb-1.5 font-display text-[clamp(22px,4vw,30px)] leading-snug font-normal">
               {pageMeta.title}
             </h2>
-            <div className="mt-4 max-w-[62ch] border-l-[3px] border-[#e9b52b] bg-[#fff8e2] px-3.5 py-2.5 text-sm">
+            <div className="mt-4 max-w-[62ch] border-l-[3px] border-yama bg-yama-soft px-3.5 py-2.5 text-sm">
               {pageMeta.hint}
             </div>
-            <p className="mt-3 text-[13px] text-[#66708c]">
+            <p className="mt-3 text-[13px] text-muted">
               ヒントを見た回数はステージごとに初回のみ加算され、ゴールに表示されます。
             </p>
           </>

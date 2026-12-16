@@ -24,12 +24,12 @@ export default function CssEditorStage({ config, onNavigate }) {
 
   return (
     <div className="mt-3.5 max-w-[620px]">
-      <label className="mb-1 block text-xs font-bold text-[#66708c]" htmlFor="css-editor-input">
+      <label className="mb-1 block text-xs font-bold text-muted" htmlFor="css-editor-input">
         CSS エディタ
       </label>
       <textarea
         id="css-editor-input"
-        className="min-h-[140px] w-full resize-y rounded-md border border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-yama"
+        className="min-h-[140px] w-full resize-y rounded-md border border-code-border bg-code-bg p-3 font-mono text-[13px] leading-relaxed text-code-ink focus:outline-2 focus:outline-offset-2 focus:outline-yama"
         value={css}
         onChange={(e) => setCss(e.target.value)}
         spellCheck={false}
@@ -54,9 +54,9 @@ export default function CssEditorStage({ config, onNavigate }) {
 
       <div
         aria-label="プレビュー領域"
-        className="mt-4 rounded-lg border border-dashed border-[#b9c1d4] bg-white p-4"
+        className="mt-4 rounded-lg border border-dashed border-line-strong bg-white p-4"
       >
-        <div className="mb-2 text-[11px] uppercase tracking-[0.12em] text-[#66708c]">
+        <div className="mb-2 text-[11px] uppercase tracking-[0.12em] text-muted">
           Preview
         </div>
         {doorVisible ? (
@@ -68,7 +68,7 @@ export default function CssEditorStage({ config, onNavigate }) {
             🚪 {config.doorLabel ?? '次の部屋への扉を開く'}
           </button>
         ) : (
-          <p className="m-0 text-sm text-[#66708c]">
+          <p className="m-0 text-sm text-muted">
             （ここにあるはずの扉が非表示になっています）
           </p>
         )}

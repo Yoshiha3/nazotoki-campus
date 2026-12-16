@@ -14,7 +14,7 @@ export default function NotFoundStage({ path, canGoBack, onBack, onGoHome }) {
       <div className="mt-4 flex flex-wrap gap-2 font-sans">
         <button
           type="button"
-          className="inline-flex cursor-pointer items-center justify-center rounded-md border border-[#b9c1d4] bg-white px-3.5 py-2 text-sm text-ink transition-colors hover:bg-[#eef1f8] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md border border-line-strong bg-white px-3.5 py-2 text-sm text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!canGoBack}
           onClick={onBack}
         >

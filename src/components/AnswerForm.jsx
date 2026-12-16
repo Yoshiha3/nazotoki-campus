@@ -48,7 +48,7 @@ export default function AnswerForm({
       <form className="mt-4 flex max-w-[460px] flex-wrap gap-2" onSubmit={handleSubmit}>
         <input
           type="text"
-          className="min-w-[160px] flex-1 rounded-md border border-[#b9c1d4] bg-white px-3 py-2 text-[15px] text-ink focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
+          className="min-w-[160px] flex-1 rounded-md border border-line-strong bg-white px-3 py-2 text-[15px] text-ink focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}

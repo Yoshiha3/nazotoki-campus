@@ -8,12 +8,24 @@
   --color-night: #1c2846;
   --color-night-2: #25345c;
   --color-night-line: #3a4a78;
+  --color-night-muted: #9aa6c8;
+  --color-night-ink: #e9ecf5;
+  --color-code-bg: #141b2e;
+  --color-code-border: #2a3350;
+  --color-code-ink: #dfe6ff;
   --color-paper: #fbfbf7;
   --color-chrome: #e4e8f1;
   --color-chrome-dark: #d3d9e6;
+  --color-surface: #eef1f8;
+  --color-line: #d5dae6;
+  --color-line-strong: #b9c1d4;
+  --color-line-soft: #e1e4ec;
   --color-ink: #1a2132;
+  --color-muted: #66708c;
   --color-yama: #e9b52b;
   --color-yama-ink: #3a2a00;
+  --color-yama-soft: #fff8e2;
+  --color-yama-deep: #9c6f00;
   --color-info: #2b4fa8;
   --color-success: #2f8a57;
   --color-error: #c0462f;
@@ -22,7 +34,7 @@
 html,
 body {
   background-color: var(--color-night);
-  color: #e9ecf5;
+  color: var(--color-night-ink);
   font-family: var(--font-sans);
   min-height: 100%;
 }

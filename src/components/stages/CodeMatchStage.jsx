@@ -51,12 +51,12 @@ export default function CodeMatchStage({ config, onNavigate }) {
 
   return (
     <div className="mt-3.5 max-w-[620px]">
-      <label className="mb-1 block text-xs font-bold text-[#66708c]" htmlFor="code-editor-input">
+      <label className="mb-1 block text-xs font-bold text-muted" htmlFor="code-editor-input">
         コードエディタ
       </label>
       <textarea
         id="code-editor-input"
-        className="min-h-[220px] w-full resize-y rounded-md border border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
+        className="min-h-[220px] w-full resize-y rounded-md border border-code-border bg-code-bg p-3 font-mono text-[13px] leading-relaxed text-code-ink focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         spellCheck={false}
@@ -84,9 +84,9 @@ export default function CodeMatchStage({ config, onNavigate }) {
       {output !== '' && (
         <div
           aria-label="実行出力"
-          className="mt-3 rounded-md border border-[#d5dae6] bg-[#eef1f8] px-3.5 py-2 font-mono text-[13px] text-ink"
+          className="mt-3 rounded-md border border-line bg-surface px-3.5 py-2 font-mono text-[13px] text-ink"
         >
-          <span className="mr-2 text-[#66708c]">出力:</span>
+          <span className="mr-2 text-muted">出力:</span>
           <b>{output}</b>
         </div>
       )}

@@ -5,7 +5,7 @@ export default function Header({ route, elapsedText, hints, specMode, onToggleSp
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
       <div>
-        <div className="text-[11px] tracking-[0.14em] text-[#9aa6c8]">
+        <div className="text-[11px] tracking-[0.14em] text-night-muted">
           {SCHOOL_NAME} ／ {APP_SUBTITLE}
         </div>
         <h1 className="m-0 font-display text-[26px] leading-tight tracking-wider text-white">
