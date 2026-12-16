@@ -1,12 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { DOMAIN, ROUTE_NAMES, parseUrl } from '../utils/router.js';
+import { DOMAIN, normalizePath, parseUrl } from '../utils/router.js';
+
+describe('normalizePath', () => {
+  it('先頭スラッシュ補完・小文字化・末尾スラッシュ除去を行う', () => {
+    expect(normalizePath('kids/room3/')).toBe('/kids/room3');
+    expect(normalizePath('/JHS/52351857/')).toBe('/jhs/52351857');
+    expect(normalizePath('/')).toBe('/');
+    expect(normalizePath('')).toBe('/');
+  });
+});
 
 describe('parseUrl', () => {
   it('ドメイン付きフルURLをパスとクエリに分解する', () => {
-    const result = parseUrl(`${DOMAIN}/high/gate?admin=true`);
-    expect(result.path).toBe('/high/gate');
+    const result = parseUrl(`${DOMAIN}/adults/7682cce6/?admin=true`);
+    expect(result.path).toBe('/adults/7682cce6');
     expect(result.query.get('admin')).toBe('true');
-    expect(result.full).toBe('/high/gate?admin=true');
+    expect(result.full).toBe('/adults/7682cce6?admin=true');
   });
 
   it('ドメイン省略や先頭スラッシュなしの入力を受け入れる', () => {
@@ -16,14 +25,8 @@ describe('parseUrl', () => {
   });
 
   it('別ドメインURLでもホスト部分を除去してパスを抽出する', () => {
-    expect(parseUrl('http://example.com/mid/lab').path).toBe('/mid/lab');
-    expect(parseUrl('HTTPS://NINJA-NET.KTC/GOAL').path).toBe('/goal');
-  });
-
-  it('ルート短縮表記を /start へ補完する', () => {
-    expect(parseUrl('/kids').path).toBe('/kids/start');
-    expect(parseUrl('/mid/').path).toBe('/mid/start');
-    expect(parseUrl('/HIGH').path).toBe('/high/start');
+    expect(parseUrl('http://example.com/adults/archive-7f3a/').path).toBe('/adults/archive-7f3a');
+    expect(parseUrl('HTTPS://NINJA-NET.KTC/GOAL/').path).toBe('/goal');
   });
 
   it('空文字やルートスラッシュは / を返す', () => {
@@ -38,14 +41,8 @@ describe('parseUrl', () => {
     expect(result.full).toBe('/%e0%a4%a');
   });
 
-  it('複数クエリパラメータを保持する', () => {
-    const result = parseUrl('/high/gate?admin=false&mode=test');
-    expect(result.query.get('admin')).toBe('false');
-    expect(result.query.get('mode')).toBe('test');
-    expect(result.full).toBe('/high/gate?admin=false&mode=test');
-  });
-
-  it('ROUTE_NAMES に全3ルートが定義されている', () => {
-    expect(ROUTE_NAMES).toEqual({ kids: '初級', mid: '中級', high: '上級' });
+  it('同名クエリパラメータの重複を getAll で保持する', () => {
+    const result = parseUrl('/adults/7682cce6?admin=false&admin=true');
+    expect(result.query.getAll('admin')).toEqual(['false', 'true']);
   });
 });

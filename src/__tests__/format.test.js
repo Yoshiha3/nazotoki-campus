@@ -3,21 +3,28 @@ import { normalizeAnswer, formatElapsedTime, splitHtmlComments } from '../utils/
 
 describe('normalizeAnswer', () => {
   it('カタカナをひらがなへ変換する', () => {
-    expect(normalizeAnswer('ニンジャ')).toBe('にんじゃ');
-    expect(normalizeAnswer('ﾆﾝｼﾞｬ')).toBe('にんじゃ');
+    expect(normalizeAnswer('コウセン')).toBe('こうせん');
+    expect(normalizeAnswer('ｺｳｾﾝ')).toBe('こうせん');
   });
 
   it('全角英数字を半角小文字へ変換し、空白を除去する', () => {
-    expect(normalizeAnswer(' ＫＴＣ ')).toBe('ktc');
-    expect(normalizeAnswer('１０')).toBe('10');
-    expect(normalizeAnswer('に ん\u3000じゃ')).toBe('にんじゃ');
+    expect(normalizeAnswer(' ＫＴＣ２０２６ ')).toBe('ktc2026');
+    expect(normalizeAnswer('２０')).toBe('20');
+    expect(normalizeAnswer('こ う\u3000せ ん')).toBe('こうせん');
+  });
+
+  it('読点・括弧・かぎ括弧・引用符のゆれを吸収する', () => {
+    expect(normalizeAnswer('(8, 9)')).toBe('8,9');
+    expect(normalizeAnswer('（８、９）')).toBe('8,9');
+    expect(normalizeAnswer('「こうせん」')).toBe('こうせん');
+    expect(normalizeAnswer('"false"')).toBe('false');
   });
 
   it('null や undefined や空文字を安全に処理する', () => {
     expect(normalizeAnswer('')).toBe('');
     expect(normalizeAnswer(null)).toBe('');
     expect(normalizeAnswer(undefined)).toBe('');
-    expect(normalizeAnswer(10)).toBe('10');
+    expect(normalizeAnswer(20)).toBe('20');
   });
 });
 

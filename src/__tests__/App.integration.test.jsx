@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App.jsx';
+import { TRANSITION_DELAY_MS } from '../components/AnswerForm.jsx';
 import { DOMAIN } from '../utils/router.js';
+import { PLAY_STORAGE_KEY } from '../utils/storage.js';
 
 function navigateByAddressBar(url) {
   const input = screen.getByLabelText('アドレスバー');
@@ -10,309 +12,252 @@ function navigateByAddressBar(url) {
   fireEvent.keyDown(input, { key: 'Enter' });
 }
 
+beforeEach(() => {
+  window.sessionStorage.clear();
+});
+
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
-describe('App 結合テスト', () => {
-  it('初期状態で入口ページと未選択ステータスが表示され、戻る・進むが非活性である', () => {
+describe('App 結合テスト（4コース基盤）', () => {
+  it('初期状態でトップ画面・4コースカード・グローバルナビが表示され、仕様モードはOFFである', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /電脳忍法帖/ })).toBeInTheDocument();
-    expect(screen.getByText('迷子の巻物を追って、本物の学校サイトへ')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ナゾトキ・キャンパス' })).toBeInTheDocument();
     expect(screen.getByText('未選択')).toBeInTheDocument();
     expect(screen.getByText('--:--')).toBeInTheDocument();
     expect(screen.getByLabelText('戻る')).toBeDisabled();
     expect(screen.getByLabelText('進む')).toBeDisabled();
     expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/`);
     expect(screen.queryByLabelText('仕様メモ')).not.toBeInTheDocument();
+
+    expect(screen.getAllByRole('button', { name: /小学生向け/ }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('button', { name: /中学生向け/ }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('button', { name: /近大高専生向け/ }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('button', { name: /一般の方向け/ }).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('初級ルート（K-1 → K-2 → K-2b → K-3 → GOAL）を完走できる', async () => {
+  it('小学生向けコース（K-1 → K-2 → K-2b → K-3 → GOAL）を完走できる', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<App />);
 
-    // ルート選択
-    await user.click(screen.getByRole('button', { name: /初級/ }));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/kids/start`);
-    expect(screen.getByText('巻物に ひみつの ことばが かくれている')).toBeInTheDocument();
+    const card = document.querySelector('button[data-route="kids"]');
+    await user.click(card);
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/kids`);
 
-    // K-1: 空送信・誤答のエラー確認
-    await user.click(screen.getByRole('button', { name: 'ひらく' }));
-    expect(screen.getByRole('status')).toHaveTextContent('なにか入力してね。');
+    // 空欄・誤答のエラー確認
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    expect(screen.getByRole('status')).toHaveTextContent('答えを入力してください。');
 
-    const input = screen.getByLabelText('あいことば');
-    await user.type(input, 'さむらい');
-    await user.click(screen.getByRole('button', { name: 'ひらく' }));
-    expect(screen.getByRole('status')).toHaveTextContent('ちがうみたい。もう一度！');
+    await user.type(screen.getByLabelText('あいことば'), 'ちがう');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    expect(screen.getByRole('status')).toHaveTextContent('もう一度考えてみよう。');
 
-    // K-1: ソースタブで隠し文字を確認して、カタカナ入力で正解
-    await user.click(screen.getByRole('tab', { name: 'ソースを表示' }));
-    expect(screen.getByText(/あいことば は 「にんじゃ」 だ。/)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'ページ' }));
-
-    await user.type(screen.getByLabelText('あいことば'), 'ニンジャ');
-    await user.click(screen.getByRole('button', { name: 'ひらく' }));
+    // カタカナ別解で正解 → 2.6秒後に自動遷移（多重送信防止確認含む）
+    await user.clear(screen.getByLabelText('あいことば'));
+    await user.type(screen.getByLabelText('あいことば'), 'コウセン');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
     expect(screen.getByRole('status')).toHaveTextContent('正解！');
+    expect(screen.getByRole('button', { name: '回答する' })).toBeDisabled();
 
     act(() => {
-      vi.advanceTimersByTime(1100);
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
     });
     expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/kids/room1`);
 
-    // K-2: room2 中間ページを確認してから room3 へ移動
-    navigateByAddressBar('/kids/room2');
-    expect(screen.getByText('おしい！ ここは へや2')).toBeInTheDocument();
+    // 補助ページ room2 → room3
+    navigateByAddressBar('/kids/room2/');
+    expect(screen.getByRole('heading', { name: 'おしい！ ここは へや2' })).toBeInTheDocument();
 
-    navigateByAddressBar('/kids/room3');
-    expect(screen.getByText('たからばこが あった！ でも かぎが かかってる')).toBeInTheDocument();
-
-    // K-3: ファイル操作（ロック中開封エラー・お手本ファイル開封・空名・別拡張子・.txt 変換）
+    navigateByAddressBar('/kids/room3/');
     const openButtons = screen.getAllByRole('button', { name: 'ひらく' });
     const renameButtons = screen.getAllByRole('button', { name: 'なまえをかえる' });
-    const treasureInput = screen.getByLabelText('ファイル名 2');
-
-    await user.click(openButtons[0]);
-    expect(screen.getByText(/きょうは にんじゃの しゅぎょうを した/)).toBeInTheDocument();
 
     await user.click(openButtons[1]);
-    expect(screen.getByRole('status')).toHaveTextContent('🔒 .lock ファイルは ひらけません');
+    expect(screen.getByRole('status')).toHaveTextContent('.lock ファイルは ひらけません');
 
-    await user.clear(treasureInput);
-    await user.click(renameButtons[1]);
-    expect(screen.getByRole('status')).toHaveTextContent('なまえが からっぽだよ');
-
-    await user.type(treasureInput, 'たからばこ.png');
-    await user.click(renameButtons[1]);
-    expect(screen.getByRole('status')).toHaveTextContent('「.png」では ひらけないみたい');
-
+    const treasureInput = screen.getByLabelText('ファイル名 2');
     await user.clear(treasureInput);
     await user.type(treasureInput, 'たからばこ.txt');
     await user.click(renameButtons[1]);
     expect(screen.getByRole('status')).toHaveTextContent('かぎが はずれた！');
 
     await user.click(openButtons[1]);
-    await user.click(screen.getByRole('button', { name: 'まきものを ひらく' }));
+    await user.click(screen.getByRole('button', { name: /まきものを ひらく/ }));
 
-    // GOAL 検証
     expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/goal`);
-    expect(screen.getByText('ぬけ道を見つけた！')).toBeInTheDocument();
-    const ktcLink = screen.getByRole('link', { name: /近大高専のサイトへ/ });
-    expect(ktcLink).toHaveAttribute('href', 'https://www.ktc.ac.jp/');
-    expect(ktcLink).toHaveAttribute('target', '_blank');
+    expect(screen.getByLabelText('プレイ記録')).toHaveTextContent('小学生向け');
 
-    // トップへ戻る
+    // 再挑戦で記録消去してトップへ
     await user.click(screen.getByRole('button', { name: '別のルートに挑戦する' }));
     expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/`);
+    expect(window.sessionStorage.getItem(PLAY_STORAGE_KEY)).toBeNull();
   });
 
-  it('中級ルート（M-1 → M-2 → robots.txt → M-3 → GOAL）を完走できる', async () => {
+  it('中学生向けコース（J-1 → J-2 CSS文字列判定 → J-3 → GOAL）を完走できる', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /中級/ }));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/mid/start`);
+    await user.click(document.querySelector('button[data-route="jhs"]'));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/jhs`);
 
-    // M-1: ソースタブのHTMLコメントを確認し、全角数字で送信
+    // J-1: ソースタブでコメントと id を確認
     await user.click(screen.getByRole('tab', { name: 'ソースを表示' }));
-    expect(screen.getByText(/TODO 本番前に消す/)).toBeInTheDocument();
-
+    expect(screen.getByText(/id="ktc2026"/)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'ページ' }));
-    await user.type(screen.getByLabelText('パスワード'), '１０');
-    await user.click(screen.getByRole('button', { name: '送信' }));
-    expect(screen.getByRole('status')).toHaveTextContent('1010(2) = 8+2 = 10');
+
+    await user.type(screen.getByLabelText('id 属性の値'), 'KTC2026');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    act(() => {
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
+    });
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/jhs/52351857`);
+
+    // J-2: CSS 編集（初期適用は非表示 → block 変更で扉出現 → 元に戻す → 再適用 → 扉押下）
+    await user.click(screen.getByRole('button', { name: '適用' }));
+    expect(screen.getByRole('status')).toHaveTextContent('隠れたまま');
+
+    const cssInput = screen.getByLabelText('CSSコード');
+    fireEvent.change(cssInput, { target: { value: '.door { display: block; }' } });
+    await user.click(screen.getByRole('button', { name: '適用' }));
+    expect(screen.getByRole('button', { name: /次の部屋への扉を開く/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '元に戻す' }));
+    expect(screen.queryByRole('button', { name: /次の部屋への扉を開く/ })).not.toBeInTheDocument();
+
+    fireEvent.change(cssInput, { target: { value: '.door { /* display: none; */ }' } });
+    await user.click(screen.getByRole('button', { name: '適用' }));
+    await user.click(screen.getByRole('button', { name: /次の部屋への扉を開く/ }));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/jhs/c475c5c7`);
+
+    // J-3: Python 読解
+    await user.type(screen.getByLabelText('出力される数字'), '２０');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    act(() => {
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
+    });
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/goal`);
+  });
+
+  it('近大高専生向けコース（S-1 C言語文字列判定 → S-2 → S-3 → room-24 → GOAL）を完走できる', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    await user.click(document.querySelector('button[data-route="students"]'));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/students`);
+
+    // S-1: 未修正で実行すると擬似出力 45
+    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
+    expect(screen.getByLabelText('実行出力')).toHaveTextContent('45');
+
+    // 構文エラー → 元に戻す → i <= 10 に修正して出力 55
+    const editor = screen.getByLabelText('プログラム');
+    fireEvent.change(editor, { target: { value: 'broken' } });
+    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
+    expect(screen.getByRole('status')).toHaveTextContent('コンパイルエラー');
+
+    await user.click(screen.getByRole('button', { name: '元に戻す' }));
+    expect(editor.value).toContain('i < 10');
+
+    fireEvent.change(editor, { target: { value: editor.value.replace('i < 10', 'i <= 10') } });
+    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
+    expect(screen.getByLabelText('実行出力')).toHaveTextContent('55');
+    expect(screen.getByRole('status')).toHaveTextContent('正解！');
 
     act(() => {
-      vi.advanceTimersByTime(1100);
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
     });
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/mid/lab`);
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/students/74cea4e1`);
 
-    // M-2: robots.txt 参照とダミー /admin/ の 404 確認
+    // S-2: Java 読解
+    await user.type(screen.getByLabelText('実行結果'), 'FALSE');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    act(() => {
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
+    });
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/students/692f280e`);
+
+    // S-3: 微分 → /students/room-24/ → ゴールボタン
+    navigateByAddressBar('/students/room-24/');
+    await user.click(screen.getByRole('button', { name: 'ゴールへ進む' }));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/goal`);
+  });
+
+  it('一般の方向けコース（A-1 robots.txt → A-2 行列 → A-3 パラメータ厳密判定 → GOAL）を完走できる', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    await user.click(document.querySelector('button[data-route="adults"]'));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/adults`);
+
+    // A-1: robots.txt とダミー /admin/ の404
     navigateByAddressBar('/robots.txt');
-    expect(screen.getByText(/Disallow: \/mid\/vault-7f3a/)).toBeInTheDocument();
+    expect(screen.getByText(/Disallow: \/adults\/archive-7f3a\//)).toBeInTheDocument();
 
     navigateByAddressBar('/admin/');
-    expect(screen.getByText('404')).toBeInTheDocument();
+    expect(screen.getByText('ページが見つかりません')).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'コンソール' }));
     expect(screen.getByText(/GET \/admin 404 \(Not Found\)/)).toBeInTheDocument();
 
-    // M-3: 金庫プログラムの実行・エラー・リセット・開錠
-    navigateByAddressBar('/mid/vault-7f3a');
-    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
-    expect(screen.getByRole('status')).toHaveTextContent('先生しか開けられません');
-
-    const editor = screen.getByLabelText('プログラム');
-    fireEvent.change(editor, { target: { value: 'invalid' } });
-    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
-    expect(screen.getByRole('status')).toHaveTextContent('SyntaxError');
-
-    await user.click(screen.getByRole('button', { name: '元に戻す' }));
-    expect(editor.value).toContain('const isTeacher = false;');
-
-    fireEvent.change(editor, {
-      target: { value: editor.value.replace('isTeacher = false', 'isTeacher = true') },
-    });
-    await user.click(screen.getByRole('button', { name: '▶ 実行' }));
-    expect(screen.getByRole('status')).toHaveTextContent('金庫が開いた！');
-
+    // A-2: 括弧・全角・読点付き別解で正解
+    navigateByAddressBar('/adults/archive-7f3a/');
+    await user.type(screen.getByLabelText('行列とベクトルの積'), '（８、９）');
+    await user.click(screen.getByRole('button', { name: '回答する' }));
     act(() => {
-      vi.advanceTimersByTime(1100);
+      vi.advanceTimersByTime(TRANSITION_DELAY_MS);
     });
-    expect(screen.getByText('ぬけ道を見つけた！')).toBeInTheDocument();
-  });
-
-  it('上級ルート（H-1 → H-2 → H-3 → GOAL）を完走できる', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<App />);
-
-    await user.click(screen.getByRole('button', { name: /上級/ }));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/high/start`);
-
-    // H-1: Base64 文字列をデコードして遷移
-    const encoded = screen.getByTestId('b64-blob').textContent;
-    expect(encoded).toBe('L2hpZ2gvZm9yZ2U=');
-    navigateByAddressBar(atob(encoded));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/high/forge`);
-    expect(logSpy).toHaveBeenCalledWith(
-      expect.stringContaining('0x4B 0x54 0x43'),
-      expect.any(String),
-    );
-
-    // H-2: コンソールタブ確認後、鍵を送信
-    await user.click(screen.getByRole('tab', { name: 'コンソール' }));
-    expect(screen.getByText(/0x4B 0x54 0x43/)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'ページ' }));
-
-    await user.type(screen.getByLabelText('鍵'), 'KTC');
-    await user.click(screen.getByRole('button', { name: '鍛える' }));
-    expect(screen.getByRole('status')).toHaveTextContent('0x4B 0x54 0x43 = K T C');
-
-    act(() => {
-      vi.advanceTimersByTime(1100);
-    });
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/high/gate?admin=false`);
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/adults/7682cce6?admin=false`);
     expect(screen.getByText('閉門')).toBeInTheDocument();
-    expect(screen.getByText('admin=false')).toBeInTheDocument();
 
-    // クエリなしでも閉門
-    navigateByAddressBar('/high/gate');
-    expect(screen.getByText('admin=（なし）')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '門をくぐる' })).not.toBeInTheDocument();
+    // A-3: 重複指定 ?admin=false&admin=true は拒否され、厳密な ?admin=true のみ開門
+    navigateByAddressBar('/adults/7682cce6?admin=false&admin=true');
+    expect(screen.getByText('閉門')).toBeInTheDocument();
+    expect(screen.getByText(/重複指定は無効/)).toBeInTheDocument();
 
-    // H-3: クエリパラメータ改ざんで開門 → ゴール
-    navigateByAddressBar('/high/gate?admin=true');
+    navigateByAddressBar('/adults/7682cce6?admin=true');
     expect(screen.getByText('開門')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '門をくぐる' }));
-    expect(screen.getByText('ぬけ道を見つけた！')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /門をくぐる/ }));
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/goal`);
   });
 
-  it('戻る・進む・再読み込み・ヒント重複防止・仕様モードが正しく連動する', async () => {
+  it('未計測ゴール・途中ステージ直アクセス案内・ヒント重複防止・sessionStorage復元・仕様モードが仕様どおりに動作する', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const { unmount } = render(<App />);
 
-    // ルート未選択時にヒントを見ても加算されない
-    await user.click(screen.getByRole('tab', { name: 'ヒント' }));
+    // 未計測で直接ゴールを開くと記録欄を出さない
+    navigateByAddressBar('/goal');
+    expect(screen.queryByLabelText('プレイ記録')).not.toBeInTheDocument();
+
+    // 未計測で途中ステージを開くと開始ページ案内が出る
+    navigateByAddressBar('/kids/room1');
+    expect(screen.getByRole('note')).toHaveTextContent('タイム計測はまだ始まっていません');
+
+    // 案内ボタンからステージ1へ移動して計測開始
+    await user.click(screen.getByRole('button', { name: '小学生向け ステージ1へ' }));
     const header = screen.getByRole('banner');
-    expect(within(header).getByText('0')).toBeInTheDocument();
+    expect(within(header).getByText('小学生向け')).toBeInTheDocument();
 
-    // 仕様モード切替
-    const specBtn = screen.getByRole('button', { name: '仕様モード' });
-    expect(specBtn).toHaveAttribute('aria-pressed', 'false');
-    await user.click(specBtn);
-    expect(specBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('仕様メモ')).toHaveTextContent('仕様メモ：TOP');
-
-    // 初級開始 → ヒントを2回開いてもカウントは 1 のまま
-    await user.click(screen.getByRole('tab', { name: 'ページ' }));
-    await user.click(screen.getByRole('button', { name: /初級/ }));
-    expect(screen.getByLabelText('仕様メモ')).toHaveTextContent('仕様メモ：K-1');
-
+    // ヒントを同じステージで2回開いてもカウントは 1 のまま
     await user.click(screen.getByRole('tab', { name: 'ヒント' }));
     await user.click(screen.getByRole('tab', { name: 'ページ' }));
     await user.click(screen.getByRole('tab', { name: 'ヒント' }));
     expect(within(header).getByText('1')).toBeInTheDocument();
 
-    // 別ページでヒントを見ると 2 に増える
-    navigateByAddressBar('/kids/room1');
-    await user.click(screen.getByRole('tab', { name: 'ヒント' }));
-    expect(within(header).getByText('2')).toBeInTheDocument();
+    // 仕様モード切替
+    await user.click(screen.getByRole('button', { name: '仕様モード' }));
+    expect(screen.getByLabelText('仕様メモ')).toHaveTextContent('仕様メモ：K-1');
 
-    // 再読み込みでページタブに戻る
-    await user.click(screen.getByLabelText('再読み込み'));
-    expect(screen.getByRole('tab', { name: 'ページ' })).toHaveAttribute('aria-selected', 'true');
-
-    // 戻る・進む履歴操作
-    await user.click(screen.getByLabelText('戻る'));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/kids/start`);
-    expect(screen.getByLabelText('進む')).toBeEnabled();
-
-    await user.click(screen.getByLabelText('進む'));
-    expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/kids/room1`);
-    expect(screen.getByLabelText('進む')).toBeDisabled();
-
-    // 履歴途中から別ページへ行くと前方履歴がクリアされる
-    await user.click(screen.getByLabelText('戻る'));
-    navigateByAddressBar('/robots.txt');
-    expect(screen.getByLabelText('進む')).toBeDisabled();
-  });
-
-  it('タイマー計測・ゴール時停止・ゴール後のヒント非加算・再読み込み時の状態初期化が動作する', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    // タブ再読込相当（再マウント）でも sessionStorage からルート・ヒント数が維持される
+    unmount();
     render(<App />);
-
-    await user.click(screen.getByRole('button', { name: /初級/ }));
-    const header = screen.getByRole('banner');
-    expect(within(header).getByText('00:00')).toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(within(header).getByText('00:05')).toBeInTheDocument();
-
-    // K-3 でのファイル操作エッジケース（通常ファイルリネーム・.lock 再設定・拡張子なし・ねこ開封・再読み込みリセット）
-    navigateByAddressBar('/kids/room3');
-    const renameButtons = screen.getAllByRole('button', { name: 'なまえをかえる' });
-    const openButtons = screen.getAllByRole('button', { name: 'ひらく' });
-
-    const diaryInput = screen.getByLabelText('ファイル名 1');
-    await user.clear(diaryInput);
-    await user.type(diaryInput, 'memo.md');
-    await user.click(renameButtons[0]);
-    expect(screen.getByRole('status')).toHaveTextContent('なまえを かえたよ');
-
-    await user.click(openButtons[2]);
-    expect(screen.getByText('（ねこの しゃしん。かわいい）')).toBeInTheDocument();
-
-    const treasureInput = screen.getByLabelText('ファイル名 2');
-    await user.clear(treasureInput);
-    await user.type(treasureInput, 'たからばこ');
-    await user.click(renameButtons[1]);
-    expect(screen.getByRole('status')).toHaveTextContent('「.なし」では ひらけないみたい');
-
-    await user.clear(treasureInput);
-    await user.type(treasureInput, 'たからばこ.lock');
-    await user.click(renameButtons[1]);
-    expect(screen.getByRole('status')).toHaveTextContent('まだ .lock のままだよ');
-
-    // 再読み込みでファイル一覧が初期状態に戻る
-    await user.click(screen.getByLabelText('再読み込み'));
-    expect(screen.getByLabelText('ファイル名 1')).toHaveValue('えにっき.txt');
-
-    // ゴール到達でタイマーが停止し、ゴール後のヒント閲覧は加算されない
-    navigateByAddressBar('/goal');
-    const frozenTime = within(header).getByText(/^\d{2}:\d{2}$/).textContent;
-    act(() => {
-      vi.advanceTimersByTime(4000);
-    });
-    expect(within(header).getByText(frozenTime)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: 'ヒント' }));
-    expect(within(header).getByText('0')).toBeInTheDocument();
+    const reloadedHeader = screen.getByRole('banner');
+    expect(within(reloadedHeader).getByText('小学生向け')).toBeInTheDocument();
+    expect(within(reloadedHeader).getByText('1')).toBeInTheDocument();
   });
 });
