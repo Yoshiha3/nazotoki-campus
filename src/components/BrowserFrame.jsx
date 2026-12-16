@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import StageContent from './stages/StageContent.jsx';
+import StageRenderer from './stages/StageRenderer.jsx';
 import { DOMAIN } from '../utils/router.js';
 import { splitHtmlComments } from '../utils/format.js';
 
@@ -12,12 +12,12 @@ const TABS = [
 
 export default function BrowserFrame({
   current,
-  pageMeta,
+  resolved,
   activeTab,
   canGoBack,
   canGoForward,
   viewKey,
-  route,
+  playRecord,
   elapsedText,
   hints,
   onBack,
@@ -25,7 +25,8 @@ export default function BrowserFrame({
   onReload,
   onNavigate,
   onSelectTab,
-  onStartRoute,
+  onSelectCourse,
+  onRestart,
 }) {
   const fullUrlWithDomain = `${DOMAIN}${current.full}`;
   const [addressInput, setAddressInput] = useState(fullUrlWithDomain);
@@ -42,9 +43,10 @@ export default function BrowserFrame({
     }
   };
 
+  const pageMeta = resolved.page;
   const consoleLines = [
     ['log', `Navigated to ${fullUrlWithDomain}`],
-    ...(pageMeta.console ?? []),
+    ...(pageMeta.consoleLogs ?? []),
   ];
 
   return (
@@ -122,14 +124,17 @@ export default function BrowserFrame({
         className="view-fade min-h-[380px] bg-base-100 px-[clamp(16px,4vw,40px)] py-7 text-[15px] leading-[1.7]"
       >
         {activeTab === 'page' && (
-          <StageContent
-            path={current.path}
-            query={current.query}
-            route={route}
+          <StageRenderer
+            resolved={resolved}
+            current={current}
+            playRecord={playRecord}
             elapsedText={elapsedText}
             hints={hints}
-            onStartRoute={onStartRoute}
+            canGoBack={canGoBack}
+            onSelectCourse={onSelectCourse}
             onNavigate={onNavigate}
+            onRestart={onRestart}
+            onBack={onBack}
           />
         )}
 
@@ -139,7 +144,7 @@ export default function BrowserFrame({
               view-source:{fullUrlWithDomain}
             </div>
             <pre className="m-0 font-mono text-[13px] break-all whitespace-pre-wrap text-[#2a3350]">
-              {splitHtmlComments(pageMeta.src).map((part, idx) =>
+              {splitHtmlComments(pageMeta.sourceHtml).map((part, idx) =>
                 part.isComment ? (
                   <span key={idx} className="font-semibold text-success">
                     {part.text}
@@ -187,7 +192,7 @@ export default function BrowserFrame({
               {pageMeta.hint}
             </div>
             <p className="mt-3 text-[13px] text-[#66708c]">
-              ヒントを見た回数はゴールに表示されます。
+              ヒントを見た回数はステージごとに初回のみ加算され、ゴールに表示されます。
             </p>
           </>
         )}

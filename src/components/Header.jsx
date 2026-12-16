@@ -1,14 +1,17 @@
-import { ROUTE_NAMES } from '../utils/router.js';
+import { APP_SUBTITLE, APP_TITLE, SCHOOL_NAME } from '../data/common.js';
+import { ROUTE_NAMES } from '../data/courses/index.js';
 
 export default function Header({ route, elapsedText, hints, specMode, onToggleSpec }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-      <h1 className="m-0 font-display text-[26px] leading-tight tracking-wider text-white">
-        電脳忍法帖
-        <small className="block font-sans text-xs tracking-[0.12em] text-[#9aa6c8]">
-          サイトを探索して近大高専にたどり着け
-        </small>
-      </h1>
+      <div>
+        <div className="text-[11px] tracking-[0.14em] text-[#9aa6c8]">
+          {SCHOOL_NAME} ／ {APP_SUBTITLE}
+        </div>
+        <h1 className="m-0 font-display text-[26px] leading-tight tracking-wider text-white">
+          {APP_TITLE}
+        </h1>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 tabular-nums">
         <span className="badge badge-sm h-auto rounded-full border-[#3a4a78] bg-[#25345c] px-2.5 py-1 text-xs text-[#c9d1ea]">

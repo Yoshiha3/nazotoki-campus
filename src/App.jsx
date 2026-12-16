@@ -1,18 +1,52 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
+import GlobalNav from './components/GlobalNav.jsx';
 import BrowserFrame from './components/BrowserFrame.jsx';
 import SpecPanel from './components/SpecPanel.jsx';
-import { getPageMeta } from './data/pages.js';
+import Footer from './components/Footer.jsx';
+import {
+  VALID_ROUTE_IDS,
+  getCourseStartPath,
+  resolvePage,
+} from './data/courses/index.js';
 import { formatElapsedTime } from './utils/format.js';
 import { parseUrl } from './utils/router.js';
+import {
+  calculateElapsedMs,
+  clearPlayRecord,
+  createPlayRecord,
+  loadPlayRecord,
+  savePlayRecord,
+} from './utils/storage.js';
+
+function nextPlayRecordOnVisit(prevRecord, targetResolved, now) {
+  // ステージ1到達時：新規・別ルート・終了済みなら計測開始、同じ進行中ルートは継続
+  if (targetResolved.kind === 'stage' && targetResolved.isFirstStage) {
+    const isSameActiveRoute =
+      prevRecord &&
+      prevRecord.routeId === targetResolved.course.id &&
+      prevRecord.endedAt === null;
+
+    if (!isSameActiveRoute) {
+      return createPlayRecord(targetResolved.course.id, now);
+    }
+    return prevRecord;
+  }
+
+  // ゴール到達時：進行中なら終了時刻を1回だけ固定
+  if (targetResolved.kind === 'goal' && prevRecord && prevRecord.endedAt === null) {
+    return {
+      ...prevRecord,
+      endedAt: now,
+    };
+  }
+
+  return prevRecord;
+}
 
 export default function App() {
-  const [route, setRoute] = useState(null);
-  const [startTime, setStartTime] = useState(null);
-  const [endTime, setEndTime] = useState(null);
+  const [playRecord, setPlayRecord] = useState(() => loadPlayRecord(VALID_ROUTE_IDS));
   const [now, setNow] = useState(() => Date.now());
-  const [hints, setHints] = useState(0);
-  const hintedPathsRef = useRef(new Set());
 
   const [history, setHistory] = useState(['/']);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -22,26 +56,42 @@ export default function App() {
 
   const currentFull = history[historyIndex];
   const current = useMemo(() => parseUrl(currentFull), [currentFull]);
-  const pageMeta = useMemo(() => getPageMeta(current.path), [current.path]);
+  const resolved = useMemo(() => resolvePage(current.path), [current.path]);
+
+  const isRunning = Boolean(playRecord && playRecord.endedAt === null);
 
   useEffect(() => {
-    if (!startTime || endTime) {
+    if (!isRunning) {
       return undefined;
     }
     const id = setInterval(() => {
       setNow(Date.now());
     }, 500);
     return () => clearInterval(id);
-  }, [startTime, endTime]);
+  }, [isRunning]);
 
-  const elapsedText = startTime ? formatElapsedTime((endTime ?? now) - startTime) : '--:--';
+  const elapsedMs = calculateElapsedMs(playRecord, now);
+  const elapsedText = elapsedMs !== null ? formatElapsedTime(elapsedMs) : '--:--';
+  const hints = playRecord ? playRecord.hintStageIds.length : 0;
+  const route = playRecord?.routeId ?? null;
+
+  const updateRecord = (updater) => {
+    setPlayRecord((prev) => {
+      const next = updater(prev);
+      if (next !== prev) {
+        savePlayRecord(next);
+      }
+      return next;
+    });
+  };
 
   const navigate = (input, { push = true } = {}) => {
     const parsed = parseUrl(input);
+    const targetResolved = resolvePage(parsed.path);
+    const timestamp = Date.now();
 
-    if (parsed.path === '/goal' && route && !endTime) {
-      setEndTime(Date.now());
-    }
+    setNow(timestamp);
+    updateRecord((prev) => nextPlayRecordOnVisit(prev, targetResolved, timestamp));
 
     if (push) {
       const nextHistory = [...history.slice(0, historyIndex + 1), parsed.full];
@@ -53,17 +103,14 @@ export default function App() {
     setActiveTab('page');
   };
 
-  const handleStartRoute = (selectedRoute) => {
-    const startedAt = Date.now();
-    hintedPathsRef.current = new Set();
-    setRoute(selectedRoute);
-    setStartTime(startedAt);
-    setEndTime(null);
-    setNow(startedAt);
-    setHints(0);
+  const handleSelectCourse = (courseId) => {
+    navigate(getCourseStartPath(courseId), { push: true });
+  };
 
-    const parsed = parseUrl(`/${selectedRoute}/start`);
-    const nextHistory = [...history.slice(0, historyIndex + 1), parsed.full];
+  const handleRestart = () => {
+    clearPlayRecord();
+    setPlayRecord(null);
+    const nextHistory = [...history.slice(0, historyIndex + 1), '/'];
     setHistory(nextHistory);
     setHistoryIndex(nextHistory.length - 1);
     setReloadCount((c) => c + 1);
@@ -91,9 +138,17 @@ export default function App() {
   };
 
   const handleSelectTab = (tabId) => {
-    if (tabId === 'hint' && route && !endTime && !hintedPathsRef.current.has(current.path)) {
-      hintedPathsRef.current.add(current.path);
-      setHints((count) => count + 1);
+    const isStagePage = resolved.kind === 'stage' || resolved.kind === 'aux';
+    if (tabId === 'hint' && isStagePage) {
+      const stageId = resolved.page.id;
+      updateRecord((prev) => {
+        if (!prev || prev.endedAt !== null) return prev;
+        if (prev.hintStageIds.includes(stageId)) return prev;
+        return {
+          ...prev,
+          hintStageIds: [...prev.hintStageIds, stageId],
+        };
+      });
     }
     setActiveTab(tabId);
   };
@@ -108,14 +163,20 @@ export default function App() {
         onToggleSpec={() => setSpecMode((prev) => !prev)}
       />
 
+      <GlobalNav
+        currentPath={current.path}
+        resolved={resolved}
+        onNavigate={(url) => navigate(url, { push: true })}
+      />
+
       <BrowserFrame
         current={current}
-        pageMeta={pageMeta}
+        resolved={resolved}
         activeTab={activeTab}
         canGoBack={historyIndex > 0}
         canGoForward={historyIndex < history.length - 1}
         viewKey={`${historyIndex}-${reloadCount}`}
-        route={route}
+        playRecord={playRecord}
         elapsedText={elapsedText}
         hints={hints}
         onBack={handleBack}
@@ -123,15 +184,13 @@ export default function App() {
         onReload={handleReload}
         onNavigate={(url) => navigate(url, { push: true })}
         onSelectTab={handleSelectTab}
-        onStartRoute={handleStartRoute}
+        onSelectCourse={handleSelectCourse}
+        onRestart={handleRestart}
       />
 
-      <SpecPanel visible={specMode} fullUrl={current.full} pageMeta={pageMeta} />
+      <SpecPanel visible={specMode} fullUrl={current.full} resolved={resolved} />
 
-      <p className="m-0 text-xs text-[#8994b6]">
-        アドレスバーは書き換えてEnterで移動できます。ドメイン部分は省略してもOK（例：
-        <span className="font-mono text-[13px]">/robots.txt</span>）。
-      </p>
+      <Footer />
     </main>
   );
 }
