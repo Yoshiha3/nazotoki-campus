@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('App 結合テスト（4コース基盤）', () => {
-  it('初期状態でトップ画面・4コースカード・グローバルナビが表示され、仕様モードはOFFである', () => {
+  it('初期状態でトップ画面・4コースカードが表示され、仕様モードはOFFである', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: 'ナゾトキ・キャンパス' })).toBeInTheDocument();
@@ -33,10 +33,10 @@ describe('App 結合テスト（4コース基盤）', () => {
     expect(screen.getByLabelText('アドレスバー')).toHaveValue(`${DOMAIN}/`);
     expect(screen.queryByLabelText('仕様メモ')).not.toBeInTheDocument();
 
-    expect(screen.getAllByRole('button', { name: /小学生向け/ }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByRole('button', { name: /中学生向け/ }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByRole('button', { name: /近大高専生向け/ }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByRole('button', { name: /一般の方向け/ }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('button', { name: /小学生向け/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /中学生向け/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /近大高専生向け/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /一般の方向け/ })).toBeInTheDocument();
   });
 
   it('小学生向けコース（K-1 → K-2 → K-2b → K-3 → GOAL）を完走できる', async () => {

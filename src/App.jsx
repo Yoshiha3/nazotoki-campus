@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
-import GlobalNav from './components/GlobalNav.jsx';
 import BrowserFrame from './components/BrowserFrame.jsx';
 import SpecPanel from './components/SpecPanel.jsx';
 import Footer from './components/Footer.jsx';
@@ -161,12 +160,6 @@ export default function App() {
         hints={hints}
         specMode={specMode}
         onToggleSpec={() => setSpecMode((prev) => !prev)}
-      />
-
-      <GlobalNav
-        currentPath={current.path}
-        resolved={resolved}
-        onNavigate={(url) => navigate(url, { push: true })}
       />
 
       <BrowserFrame
