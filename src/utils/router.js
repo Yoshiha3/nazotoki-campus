@@ -1,16 +1,31 @@
 export const DOMAIN = 'https://ninja-net.ktc';
 
-export const ROUTE_NAMES = {
-  kids: '初級',
-  mid: '中級',
-  high: '上級',
-};
+/**
+ * 仮想パスを比較用に正規化する（先頭スラッシュ付与・小文字化・末尾スラッシュ除去）。
+ */
+export function normalizePath(rawPath) {
+  let path = String(rawPath ?? '').trim();
+  if (!path.startsWith('/')) {
+    path = `/${path}`;
+  }
 
-const ROUTE_SHORTHANDS = new Set(['/kids', '/mid', '/high']);
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // 不正なパーセントエンコードでもアプリを落とさず、そのまま404扱いにする
+  }
+
+  let normalized = decoded.toLowerCase().replace(/\/{2,}/g, '/');
+  if (normalized.length > 1) {
+    normalized = normalized.replace(/\/+$/, '');
+  }
+  return normalized || '/';
+}
 
 /**
  * アドレスバー入力をパースし、正規化済みパス・クエリパラメータ・フルパスを返す。
- * ドメイン省略・末尾スラッシュ・大文字小文字・ルート短縮表記 (/kids 等) を吸収する。
+ * ドメイン省略・末尾スラッシュ・大文字小文字を吸収する。
  */
 export function parseUrl(input) {
   let raw = String(input ?? '').trim();
@@ -20,31 +35,10 @@ export function parseUrl(input) {
   }
   raw = raw.replace(/^https?:\/\/[^/]+/i, '');
 
-  if (!raw.startsWith('/')) {
-    raw = `/${raw}`;
-  }
-
   const qIndex = raw.indexOf('?');
   const rawPath = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
   const queryString = qIndex >= 0 ? raw.slice(qIndex + 1) : '';
-
-  let decodedPath = rawPath;
-  try {
-    decodedPath = decodeURIComponent(rawPath);
-  } catch {
-    // 不正なパーセントエンコードでもアプリを落とさず、そのまま404扱いにする
-  }
-
-  let path = decodedPath.toLowerCase();
-  if (path.length > 1) {
-    path = path.replace(/\/+$/, '');
-  }
-  if (!path) {
-    path = '/';
-  }
-  if (ROUTE_SHORTHANDS.has(path)) {
-    path = `${path}/start`;
-  }
+  const path = normalizePath(rawPath);
 
   return {
     path,

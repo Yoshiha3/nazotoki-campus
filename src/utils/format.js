@@ -1,14 +1,16 @@
 /**
  * 回答入力のゆれを吸収して正規化する。
- * 全角→半角 (NFKC)・前後空白と内部空白の除去・小文字化・カタカナ→ひらがな変換を行う。
+ * 全角→半角 (NFKC)・前後空白除去・小文字化・カタカナ→ひらがな・
+ * 「、」→「,」・空白/括弧/かぎ括弧/引用符の除去を行う。
  */
 export function normalizeAnswer(input) {
   return String(input ?? '')
     .normalize('NFKC')
     .trim()
     .toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+    .replace(/、/g, ',')
+    .replace(/[\s()（）「」『』"'`]+/g, '');
 }
 
 /**
