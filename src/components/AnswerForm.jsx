@@ -48,7 +48,7 @@ export default function AnswerForm({
       <form className="mt-4 flex max-w-[460px] flex-wrap gap-2" onSubmit={handleSubmit}>
         <input
           type="text"
-          className="input input-bordered h-auto min-w-[160px] flex-1 rounded-md border-[#b9c1d4] bg-white px-3 py-2 text-[15px] text-base-content focus:outline-2 focus:outline-offset-2 focus:outline-[#e9b52b] disabled:opacity-65"
+          className="min-w-[160px] flex-1 rounded-md border border-[#b9c1d4] bg-white px-3 py-2 text-[15px] text-ink focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
@@ -59,7 +59,7 @@ export default function AnswerForm({
         />
         <button
           type="submit"
-          className="btn btn-primary h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={solved}
         >
           {buttonLabel}

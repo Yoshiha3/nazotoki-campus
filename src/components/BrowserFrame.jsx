@@ -51,12 +51,12 @@ export default function BrowserFrame({
   return (
     <section
       aria-label="ブラウザウィンドウ"
-      className="overflow-hidden rounded-[10px] bg-base-200 text-base-content shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+      className="overflow-hidden rounded-[10px] bg-chrome text-ink shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
     >
-      <div className="flex items-center gap-1.5 bg-base-300 px-2.5 py-2">
+      <div className="flex items-center gap-1.5 bg-chrome-dark px-2.5 py-2">
         <button
           type="button"
-          className="btn btn-ghost btn-square h-8 min-h-0 w-8 rounded-md text-base hover:bg-[#c3cadb] disabled:bg-transparent disabled:opacity-35"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-base transition-colors hover:bg-[#c3cadb] disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-35"
           aria-label="戻る"
           disabled={!canGoBack}
           onClick={onBack}
@@ -65,7 +65,7 @@ export default function BrowserFrame({
         </button>
         <button
           type="button"
-          className="btn btn-ghost btn-square h-8 min-h-0 w-8 rounded-md text-base hover:bg-[#c3cadb] disabled:bg-transparent disabled:opacity-35"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-base transition-colors hover:bg-[#c3cadb] disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-35"
           aria-label="進む"
           disabled={!canGoForward}
           onClick={onForward}
@@ -74,7 +74,7 @@ export default function BrowserFrame({
         </button>
         <button
           type="button"
-          className="btn btn-ghost btn-square h-8 min-h-0 w-8 rounded-md text-base hover:bg-[#c3cadb]"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-base transition-colors hover:bg-[#c3cadb]"
           aria-label="再読み込み"
           onClick={onReload}
         >
@@ -82,7 +82,7 @@ export default function BrowserFrame({
         </button>
         <input
           type="text"
-          className="input input-bordered h-auto min-w-0 flex-1 rounded-full border-[#b9c1d4] bg-white px-3 py-1.5 font-mono text-[13px] text-base-content focus:outline-2 focus:outline-offset-1 focus:outline-[#e9b52b]"
+          className="min-w-0 flex-1 rounded-full border border-[#b9c1d4] bg-white px-3 py-1.5 font-mono text-[13px] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-yama"
           value={addressInput}
           onChange={(e) => setAddressInput(e.target.value)}
           onKeyDown={handleAddressKeyDown}
@@ -95,7 +95,7 @@ export default function BrowserFrame({
       <div
         role="tablist"
         aria-label="表示切替"
-        className="flex gap-0.5 overflow-x-auto border-b border-[#b9c1d4] bg-base-300 px-2.5"
+        className="flex gap-0.5 overflow-x-auto border-b border-[#b9c1d4] bg-chrome-dark px-2.5"
       >
         {TABS.map((tab) => {
           const isSelected = activeTab === tab.id;
@@ -107,8 +107,8 @@ export default function BrowserFrame({
               aria-selected={isSelected}
               className={`cursor-pointer rounded-t-md border-0 px-3.5 py-1.5 text-xs whitespace-nowrap transition-colors ${
                 isSelected
-                  ? 'bg-base-100 font-bold text-base-content'
-                  : 'bg-transparent text-[#66708c] hover:text-base-content'
+                  ? 'bg-paper font-bold text-ink'
+                  : 'bg-transparent text-[#66708c] hover:text-ink'
               }`}
               onClick={() => onSelectTab(tab.id)}
             >
@@ -120,7 +120,7 @@ export default function BrowserFrame({
 
       <div
         key={`${viewKey}-${activeTab}`}
-        className="view-fade min-h-[380px] bg-base-100 px-[clamp(16px,4vw,40px)] py-7 text-[15px] leading-[1.7]"
+        className="view-fade min-h-[380px] bg-paper px-[clamp(16px,4vw,40px)] py-7 text-[15px] leading-[1.7]"
       >
         {activeTab === 'page' && (
           <StageRenderer
@@ -169,7 +169,7 @@ export default function BrowserFrame({
                     ? 'text-error'
                     : level === 'warn'
                       ? 'text-[#9c6f00]'
-                      : 'text-base-content'
+                      : 'text-ink'
                 }`}
               >
                 <span className="inline-block min-w-[4.5em] text-[#66708c]">{level}</span>

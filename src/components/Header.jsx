@@ -14,21 +14,21 @@ export default function Header({ route, elapsedText, hints, specMode, onToggleSp
       </div>
 
       <div className="flex flex-wrap items-center gap-2 tabular-nums">
-        <span className="badge badge-sm h-auto rounded-full border-[#3a4a78] bg-[#25345c] px-2.5 py-1 text-xs text-[#c9d1ea]">
-          ルート <b className="ml-1 font-bold text-[#e9b52b]">{ROUTE_NAMES[route] ?? '未選択'}</b>
+        <span className="inline-flex items-center rounded-full border border-night-line bg-night-2 px-2.5 py-1 text-xs text-[#c9d1ea]">
+          ルート <b className="ml-1 font-bold text-yama">{ROUTE_NAMES[route] ?? '未選択'}</b>
         </span>
-        <span className="badge badge-sm h-auto rounded-full border-[#3a4a78] bg-[#25345c] px-2.5 py-1 text-xs text-[#c9d1ea]">
-          タイム <b className="ml-1 font-bold text-[#e9b52b]">{elapsedText}</b>
+        <span className="inline-flex items-center rounded-full border border-night-line bg-night-2 px-2.5 py-1 text-xs text-[#c9d1ea]">
+          タイム <b className="ml-1 font-bold text-yama">{elapsedText}</b>
         </span>
-        <span className="badge badge-sm h-auto rounded-full border-[#3a4a78] bg-[#25345c] px-2.5 py-1 text-xs text-[#c9d1ea]">
-          ヒント <b className="ml-1 font-bold text-[#e9b52b]">{hints}</b>
+        <span className="inline-flex items-center rounded-full border border-night-line bg-night-2 px-2.5 py-1 text-xs text-[#c9d1ea]">
+          ヒント <b className="ml-1 font-bold text-yama">{hints}</b>
         </span>
         <button
           type="button"
-          className={`btn btn-xs h-auto min-h-0 rounded-full px-3 py-1 text-xs font-normal transition-colors ${
+          className={`inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs transition-colors ${
             specMode
-              ? 'border-[#e9b52b] bg-[#e9b52b] text-[#3a2a00] hover:bg-[#dfb026]'
-              : 'border-[#e9b52b] bg-transparent text-[#e9b52b] hover:bg-[#e9b52b]/15'
+              ? 'border-yama bg-yama text-yama-ink hover:bg-yama/90'
+              : 'border-yama bg-transparent text-yama hover:bg-yama/15'
           }`}
           aria-pressed={specMode}
           onClick={onToggleSpec}
