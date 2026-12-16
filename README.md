@@ -7,7 +7,7 @@
 ## 技術スタック
 
 - **React (JavaScript)**
-- **Tailwind CSS v4** + **DaisyUI v5**
+- **Tailwind CSS v4**
 - **Vite**
 - **Vitest** + **Testing Library**（単体テスト・結合テスト）
 - **Playwright**（E2Eテスト）

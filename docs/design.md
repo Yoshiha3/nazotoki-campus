@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | UIライブラリ | React 19 (JavaScript) | 状態遷移と各ステージの宣言的UI記述に適している |
 | ビルドツール | Vite 6 | 高速なHMRとシンプルなVitest統合 |
-| CSSフレームワーク | Tailwind CSS v4 + DaisyUI v5 | ユーティリティ設計とセマンティックUIパーツ（`btn`, `badge`, `input`, `card`, `textarea`）を軽量に両立し、カスタムテーマでプロトタイプの世界観を忠実に再現できる |
+| CSSフレームワーク | Tailwind CSS v4 | `@theme` の色トークンと `@layer components` の最小共通クラスにより、余分なUIライブラリ依存なしでプロトタイプの世界観を軽量に再現できる |
 | 単体・結合テスト | Vitest + Testing Library + jsdom | Vite設定を共有し、純粋関数からReactコンポーネント結合まで高速に検証可能 |
 | E2Eテスト | Playwright | 実ブラウザ上で全ルート攻略・コンソール出力・遷移を検証可能 |
 
@@ -18,7 +18,7 @@
 src/
 ├── App.jsx                         # ゲーム全体の状態管理（ルート・タイマー・ヒント・履歴・タブ・仕様モード）
 ├── main.jsx                        # React エントリーポイント
-├── index.css                       # Tailwind CSS v4 + DaisyUI カスタムテーマ (ninja-desk)
+├── index.css                       # Tailwind CSS v4（@theme色トークン・共通ボタンクラス）
 ├── data/
 │   └── pages.js                    # 全ステージのメタデータ（title, hint, src, console, spec）と定数
 ├── utils/
@@ -100,7 +100,7 @@ flowchart TD
 
 ## 5. デザイン・テーマ設計
 
-`src/index.css` にて DaisyUI v5 カスタムテーマ `ninja-desk` を定義し、プロトタイプ（`prototype/game.html`）の配色と質感を踏襲しています。
+`src/index.css` の `@theme` にて色トークンを定義し、プロトタイプ（`prototype/game.html`）の配色と質感を踏襲しています。
 
 - **背景（藍色の机）**: `#1c2846` / パネル `#25345c`
 - **偽ブラウザ本文（紙面）**: `#fbfbf7` / テキスト `#1a2132`
