@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { normalizeAnswer } from '../utils/format.js';
+import { judgeAnswer } from '../utils/answerJudge.js';
 
-const TRANSITION_DELAY_MS = 1100;
+export const TRANSITION_DELAY_MS = 2600;
 
 export default function AnswerForm({
   answers,
   nextPath,
-  placeholder,
-  ariaLabel,
-  buttonLabel,
+  placeholder = '答えを入力',
+  ariaLabel = '答え',
+  buttonLabel = '回答する',
   inputMode,
-  explain,
+  explanation,
   onNavigate,
 }) {
   const [value, setValue] = useState('');
+  const [solved, setSolved] = useState(false);
   const [feedback, setFeedback] = useState({ type: 'idle', text: '' });
   const timerRef = useRef(null);
 
@@ -27,22 +28,18 @@ export default function AnswerForm({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    if (solved) return;
 
-    if (answers.includes(normalizeAnswer(value))) {
-      const okText = explain ? `正解！　${explain}` : '正解！';
+    const result = judgeAnswer(value, answers);
+    if (result.status === 'correct') {
+      setSolved(true);
+      const okText = explanation ? `正解！　${explanation}` : '正解！';
       setFeedback({ type: 'ok', text: okText });
       timerRef.current = setTimeout(() => {
         onNavigate(nextPath);
       }, TRANSITION_DELAY_MS);
     } else {
-      setFeedback({
-        type: 'ng',
-        text: value.trim() ? 'ちがうみたい。もう一度！' : 'なにか入力してね。',
-      });
+      setFeedback({ type: 'ng', text: result.message });
     }
   };
 
@@ -51,17 +48,19 @@ export default function AnswerForm({
       <form className="mt-4 flex max-w-[460px] flex-wrap gap-2" onSubmit={handleSubmit}>
         <input
           type="text"
-          className="input input-bordered h-auto min-w-[160px] flex-1 rounded-md border-[#b9c1d4] bg-white px-3 py-2 text-[15px] text-base-content focus:outline-2 focus:outline-offset-2 focus:outline-[#e9b52b]"
+          className="input input-bordered h-auto min-w-[160px] flex-1 rounded-md border-[#b9c1d4] bg-white px-3 py-2 text-[15px] text-base-content focus:outline-2 focus:outline-offset-2 focus:outline-[#e9b52b] disabled:opacity-65"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
           inputMode={inputMode}
           aria-label={ariaLabel}
           autoComplete="off"
+          disabled={solved}
         />
         <button
           type="submit"
           className="btn btn-primary h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          disabled={solved}
         >
           {buttonLabel}
         </button>
