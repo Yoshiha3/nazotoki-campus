@@ -56,6 +56,14 @@ for (const course of COURSES) {
  * 正規化済みパスからページ解決結果と共通メタ情報を返す。
  */
 export function resolvePage(rawPath) {
+  if (/^https?:\/\//i.test(String(rawPath ?? ''))) {
+    return {
+      kind: 'not-found',
+      page: createNotFoundPage(rawPath),
+      course: null,
+    };
+  }
+
   const path = normalizePath(rawPath);
 
   if (path === '/') {

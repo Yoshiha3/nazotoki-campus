@@ -50,6 +50,10 @@ describe('コースデータ整合性', () => {
     expect(k2b.course.id).toBe('kids');
 
     expect(resolvePage('/admin/').kind).toBe('not-found');
+    const external = resolvePage('https://a');
+    expect(external.kind).toBe('not-found');
+    expect(external.page.path).toBe('https://a');
+    expect(external.page.consoleLogs).toEqual([['error', 'GET https://a 404 (Not Found)']]);
     expect(getCourseStartPath('students')).toBe('/students');
   });
 });

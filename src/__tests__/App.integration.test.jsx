@@ -235,6 +235,15 @@ describe('App 結合テスト（4コース基盤）', () => {
     navigateByAddressBar('/goal');
     expect(screen.queryByLabelText('プレイ記録')).not.toBeInTheDocument();
 
+    // 正規ドメイン以外の https://... は二重URLにならずそのまま 404 表示・コンソール記録される
+    navigateByAddressBar('https://a');
+    expect(screen.getByLabelText('アドレスバー')).toHaveValue('https://a');
+    expect(screen.getByText('ページが見つかりません')).toBeInTheDocument();
+    expect(screen.getByText('https://a')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'コンソール' }));
+    expect(screen.getByText(/GET https:\/\/a 404 \(Not Found\)/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'ページ' }));
+
     // 未計測で途中ステージを開くと開始ページ案内が出る
     navigateByAddressBar('/kids/room1');
     expect(screen.getByRole('note')).toHaveTextContent('タイム計測はまだ始まっていません');

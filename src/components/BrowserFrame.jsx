@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import StageRenderer from './stages/StageRenderer.jsx';
-import { DOMAIN } from '../utils/router.js';
 import { splitHtmlComments } from '../utils/format.js';
 
 const TABS = [
@@ -28,7 +27,7 @@ export default function BrowserFrame({
   onSelectCourse,
   onRestart,
 }) {
-  const fullUrlWithDomain = `${DOMAIN}${current.full}`;
+  const fullUrlWithDomain = current.displayUrl;
   const [addressInput, setAddressInput] = useState(fullUrlWithDomain);
 
   useEffect(() => {

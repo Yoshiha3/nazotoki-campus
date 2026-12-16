@@ -24,13 +24,33 @@ describe('parseUrl', () => {
     expect(parseUrl('  /kids/room3/  ').path).toBe('/kids/room3');
   });
 
-  it('正規ドメインの大文字小文字や http:// は除去し、別ドメインや不正な https://... はホームにせずパス扱いにする', () => {
-    expect(parseUrl('HTTPS://NINJA-NET.KTC/GOAL/').path).toBe('/goal');
-    expect(parseUrl('http://ninja-net.ktc/adults/archive-7f3a/').path).toBe('/adults/archive-7f3a');
-    expect(parseUrl('https://ninja-net.ktc').path).toBe('/');
-    expect(parseUrl('https://foo').path).not.toBe('/');
-    expect(parseUrl('https://example.com/adults/archive-7f3a/').path).not.toBe('/adults/archive-7f3a');
-    expect(parseUrl('https://ninja-net.ktcabc').path).not.toBe('/');
+  it('正規ドメインの大文字小文字や http:// は除去し、別ドメインや不正な https://... はそのまま保持する', () => {
+    expect(parseUrl('HTTPS://NINJA-NET.KTC/GOAL/')).toMatchObject({
+      path: '/goal',
+      displayUrl: `${DOMAIN}/goal`,
+    });
+    expect(parseUrl('http://ninja-net.ktc/adults/archive-7f3a/')).toMatchObject({
+      path: '/adults/archive-7f3a',
+      displayUrl: `${DOMAIN}/adults/archive-7f3a`,
+    });
+    expect(parseUrl('https://ninja-net.ktc')).toMatchObject({
+      path: '/',
+      displayUrl: `${DOMAIN}/`,
+    });
+
+    expect(parseUrl('https://a')).toMatchObject({
+      path: 'https://a',
+      full: 'https://a',
+      displayUrl: 'https://a',
+    });
+    expect(parseUrl('https://example.com/adults/archive-7f3a/')).toMatchObject({
+      path: 'https://example.com/adults/archive-7f3a/',
+      displayUrl: 'https://example.com/adults/archive-7f3a/',
+    });
+    expect(parseUrl('https://ninja-net.ktcabc')).toMatchObject({
+      path: 'https://ninja-net.ktcabc',
+      displayUrl: 'https://ninja-net.ktcabc',
+    });
   });
 
   it('空文字やルートスラッシュは / を返す', () => {
