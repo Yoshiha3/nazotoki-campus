@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /adults/archive-7f3a/
+Disallow: /admin/
+
+# ロボットは立ち入り禁止。人間なら…？
