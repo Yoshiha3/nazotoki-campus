@@ -90,7 +90,7 @@ export default function FileExplorerStage({ config, onNavigate }) {
               </span>
               <input
                 type="text"
-                className="input input-bordered input-sm h-auto min-w-[140px] flex-1 rounded border-[#cfd5e2] bg-[#fbfbfd] px-2 py-1 font-mono text-[13px] text-base-content"
+                className="min-w-[140px] flex-1 rounded border border-[#cfd5e2] bg-[#fbfbfd] px-2 py-1 font-mono text-[13px] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-yama"
                 value={draftNames[index]}
                 onChange={(e) => handleNameChange(index, e.target.value)}
                 aria-label={`ファイル名 ${index + 1}`}
@@ -98,14 +98,14 @@ export default function FileExplorerStage({ config, onNavigate }) {
               />
               <button
                 type="button"
-                className="btn btn-xs h-auto min-h-0 rounded border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 font-normal text-base-content hover:bg-[#e5e9f2]"
+                className="inline-flex cursor-pointer items-center justify-center rounded border border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
                 onClick={() => handleOpen(index)}
               >
                 ひらく
               </button>
               <button
                 type="button"
-                className="btn btn-xs h-auto min-h-0 rounded border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 font-normal text-base-content hover:bg-[#e5e9f2]"
+                className="inline-flex cursor-pointer items-center justify-center rounded border border-[#b9c1d4] bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
                 onClick={() => handleRename(index)}
               >
                 なまえをかえる
@@ -130,13 +130,13 @@ export default function FileExplorerStage({ config, onNavigate }) {
       </div>
 
       {openedFile && (
-        <div className="mt-3 max-w-[560px] rounded-md bg-[#f3f1e6] p-3.5 text-base-content">
+        <div className="mt-3 max-w-[560px] rounded-md bg-[#f3f1e6] p-3.5 text-ink">
           <p className="m-0">{openedFile.body}</p>
           {openedFile.isKey && openedFile.unlocked && (
             <p className="mt-2.5 mb-0">
               <button
                 type="button"
-                className="btn btn-accent h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+                className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
                 onClick={() => onNavigate(config.nextPath)}
               >
                 {config.openButtonLabel ?? '次へ進む'}

@@ -28,7 +28,7 @@ function MatrixBracket({ rows }) {
   const cols = normalizedRows[0]?.length ?? 1;
 
   return (
-    <div className="relative inline-flex items-center px-2.5 py-1.5 font-mono text-lg leading-snug text-base-content tabular-nums">
+    <div className="relative inline-flex items-center px-2.5 py-1.5 font-mono text-lg leading-snug text-ink tabular-nums">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 w-2 rounded-l-[2px] border-y-2 border-l-2 border-[#2a3350]"
@@ -94,7 +94,7 @@ function StageBlocks({ blocks }) {
           return (
             <div
               key={index}
-              className="inline-block max-w-full rounded-md border border-[#d5dae6] bg-[#eef1f8] px-4 py-3 font-mono text-base break-all text-base-content"
+              className="inline-block max-w-full rounded-md border border-[#d5dae6] bg-[#eef1f8] px-4 py-3 font-mono text-base break-all text-ink"
             >
               {block.text}
             </div>
@@ -197,7 +197,7 @@ export default function StageRenderer({
           </span>
           <button
             type="button"
-            className="btn btn-xs h-auto min-h-0 rounded border-[#c69112] bg-white px-2.5 py-1 text-xs font-bold text-[#4a3700] hover:bg-[#fef2c7]"
+            className="inline-flex cursor-pointer items-center justify-center rounded border border-[#c69112] bg-white px-2.5 py-1 text-xs font-bold text-[#4a3700] transition-colors hover:bg-[#fef2c7]"
             onClick={() => onNavigate(courseStartPath)}
           >
             {course.label} ステージ1へ

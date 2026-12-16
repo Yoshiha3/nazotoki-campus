@@ -56,7 +56,7 @@ export default function CodeMatchStage({ config, onNavigate }) {
       </label>
       <textarea
         id="code-editor-input"
-        className="textarea min-h-[220px] w-full resize-y rounded-md border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-[#e9b52b] disabled:opacity-65"
+        className="min-h-[220px] w-full resize-y rounded-md border border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-yama disabled:opacity-65"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         spellCheck={false}
@@ -66,7 +66,7 @@ export default function CodeMatchStage({ config, onNavigate }) {
       <div className="mt-2.5 flex flex-wrap gap-2">
         <button
           type="button"
-          className="btn btn-accent h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90 disabled:cursor-not-allowed disabled:opacity-50"
           onClick={handleRun}
           disabled={solved}
         >
@@ -74,7 +74,7 @@ export default function CodeMatchStage({ config, onNavigate }) {
         </button>
         <button
           type="button"
-          className="btn btn-primary h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90"
           onClick={handleReset}
         >
           元に戻す
@@ -84,7 +84,7 @@ export default function CodeMatchStage({ config, onNavigate }) {
       {output !== '' && (
         <div
           aria-label="実行出力"
-          className="mt-3 rounded-md border border-[#d5dae6] bg-[#eef1f8] px-3.5 py-2 font-mono text-[13px] text-base-content"
+          className="mt-3 rounded-md border border-[#d5dae6] bg-[#eef1f8] px-3.5 py-2 font-mono text-[13px] text-ink"
         >
           <span className="mr-2 text-[#66708c]">出力:</span>
           <b>{output}</b>

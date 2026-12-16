@@ -2,7 +2,7 @@ export default function NotFoundStage({ path, canGoBack, onBack, onGoHome }) {
   return (
     <div className="font-mono">
       <div className="font-display text-[64px] leading-none text-[#c9cedb]">404</div>
-      <h2 className="mt-2 mb-2 font-sans text-xl font-bold text-base-content">
+      <h2 className="mt-2 mb-2 font-sans text-xl font-bold text-ink">
         ページが見つかりません
       </h2>
       <p className="mt-0 mb-3 text-sm">
@@ -14,7 +14,7 @@ export default function NotFoundStage({ path, canGoBack, onBack, onGoHome }) {
       <div className="mt-4 flex flex-wrap gap-2 font-sans">
         <button
           type="button"
-          className="btn btn-sm h-auto min-h-0 rounded-md border-[#b9c1d4] bg-white px-3.5 py-2 text-sm text-base-content hover:bg-[#eef1f8]"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md border border-[#b9c1d4] bg-white px-3.5 py-2 text-sm text-ink transition-colors hover:bg-[#eef1f8] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!canGoBack}
           onClick={onBack}
         >
@@ -22,7 +22,7 @@ export default function NotFoundStage({ path, canGoBack, onBack, onGoHome }) {
         </button>
         <button
           type="button"
-          className="btn btn-primary btn-sm h-auto min-h-0 rounded-md px-3.5 py-2 text-sm font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-3.5 py-2 text-sm font-bold text-white transition-colors hover:bg-ink/90"
           onClick={onGoHome}
         >
           ホームへ

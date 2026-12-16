@@ -20,7 +20,7 @@ export default function HomeStage({ onSelectCourse }) {
             key={course.id}
             type="button"
             data-route={course.id}
-            className="card cursor-pointer rounded-lg border border-[#d5dae6] bg-white p-4 text-left text-base-content transition-colors hover:border-base-content focus-visible:border-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e9b52b]"
+            className="flex cursor-pointer flex-col rounded-lg border border-[#d5dae6] bg-white p-4 text-left text-ink transition-colors hover:border-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yama"
             onClick={() => onSelectCourse(course.id)}
           >
             <span className="font-display text-xl">{course.label}</span>
@@ -35,7 +35,7 @@ export default function HomeStage({ onSelectCourse }) {
 
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         <section className="rounded-lg border border-[#e1e4ec] bg-white p-4">
-          <h3 className="mb-2 font-display text-base font-normal text-base-content">遊び方</h3>
+          <h3 className="mb-2 font-display text-base font-normal text-ink">遊び方</h3>
           <ol className="m-0 list-decimal space-y-1 pl-5 text-sm text-[#39435f]">
             {intro.howToPlay.map((step, idx) => (
               <li key={idx}>{step}</li>
@@ -44,12 +44,12 @@ export default function HomeStage({ onSelectCourse }) {
         </section>
 
         <section className="rounded-lg border border-[#e1e4ec] bg-white p-4">
-          <h3 className="mb-2 font-display text-base font-normal text-base-content">体験できる分野</h3>
+          <h3 className="mb-2 font-display text-base font-normal text-ink">体験できる分野</h3>
           <div className="flex flex-wrap gap-1.5">
             {intro.fields.map((field) => (
               <span
                 key={field}
-                className="badge h-auto rounded-full border-[#d5dae6] bg-[#f4f6fb] px-2.5 py-1 text-xs text-base-content"
+                className="inline-flex items-center rounded-full border border-[#d5dae6] bg-[#f4f6fb] px-2.5 py-1 text-xs text-ink"
               >
                 {field}
               </span>

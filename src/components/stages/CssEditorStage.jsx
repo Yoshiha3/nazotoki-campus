@@ -29,7 +29,7 @@ export default function CssEditorStage({ config, onNavigate }) {
       </label>
       <textarea
         id="css-editor-input"
-        className="textarea min-h-[140px] w-full resize-y rounded-md border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-[#e9b52b]"
+        className="min-h-[140px] w-full resize-y rounded-md border border-[#2a3350] bg-[#141b2e] p-3 font-mono text-[13px] leading-relaxed text-[#dfe6ff] focus:outline-2 focus:outline-offset-2 focus:outline-yama"
         value={css}
         onChange={(e) => setCss(e.target.value)}
         spellCheck={false}
@@ -38,14 +38,14 @@ export default function CssEditorStage({ config, onNavigate }) {
       <div className="mt-2.5 flex flex-wrap gap-2">
         <button
           type="button"
-          className="btn btn-accent h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
           onClick={handleApply}
         >
           適用
         </button>
         <button
           type="button"
-          className="btn btn-primary h-auto min-h-0 rounded-md px-4 py-2 text-[15px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90"
           onClick={handleReset}
         >
           元に戻す
@@ -62,7 +62,7 @@ export default function CssEditorStage({ config, onNavigate }) {
         {doorVisible ? (
           <button
             type="button"
-            className="btn btn-accent h-auto min-h-0 rounded-md px-4 py-2.5 text-[15px] font-bold"
+            className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2.5 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
             onClick={() => onNavigate(config.nextPath)}
           >
             🚪 {config.doorLabel ?? '次の部屋への扉を開く'}
