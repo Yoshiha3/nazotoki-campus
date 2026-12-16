@@ -39,6 +39,20 @@ body {
   min-height: 100%;
 }
 
+@layer components {
+  .btn-accent {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-sub {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-line-strong bg-white px-3.5 py-2 text-sm text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
 /* 初級 K-1 のかくし文字（背景と同色にし、選択時のみ浮き出る） */
 .hidden-ink {
   color: var(--color-paper);

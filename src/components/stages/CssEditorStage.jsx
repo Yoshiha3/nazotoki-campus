@@ -38,14 +38,14 @@ export default function CssEditorStage({ config, onNavigate }) {
       <div className="mt-2.5 flex flex-wrap gap-2">
         <button
           type="button"
-          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
+          className="btn-accent"
           onClick={handleApply}
         >
           適用
         </button>
         <button
           type="button"
-          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90"
+          className="btn-primary"
           onClick={handleReset}
         >
           元に戻す
@@ -62,7 +62,7 @@ export default function CssEditorStage({ config, onNavigate }) {
         {doorVisible ? (
           <button
             type="button"
-            className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2.5 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
+            className="btn-accent py-2.5"
             onClick={() => onNavigate(config.nextPath)}
           >
             🚪 {config.doorLabel ?? '次の部屋への扉を開く'}

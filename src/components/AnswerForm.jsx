@@ -59,7 +59,7 @@ export default function AnswerForm({
         />
         <button
           type="submit"
-          className="inline-flex cursor-pointer items-center justify-center rounded-md bg-ink px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary"
           disabled={solved}
         >
           {buttonLabel}

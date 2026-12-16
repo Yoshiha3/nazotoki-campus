@@ -98,14 +98,14 @@ export default function FileExplorerStage({ config, onNavigate }) {
               />
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center justify-center rounded border border-line-strong bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
+                className="btn-sub rounded bg-[#f2f4f8] px-2.5 py-1.5 text-xs hover:bg-[#e5e9f2]"
                 onClick={() => handleOpen(index)}
               >
                 ひらく
               </button>
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center justify-center rounded border border-line-strong bg-[#f2f4f8] px-2.5 py-1.5 text-xs text-ink transition-colors hover:bg-[#e5e9f2]"
+                className="btn-sub rounded bg-[#f2f4f8] px-2.5 py-1.5 text-xs hover:bg-[#e5e9f2]"
                 onClick={() => handleRename(index)}
               >
                 なまえをかえる
@@ -136,7 +136,7 @@ export default function FileExplorerStage({ config, onNavigate }) {
             <p className="mt-2.5 mb-0">
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center justify-center rounded-md bg-yama px-4 py-2 text-[15px] font-bold text-yama-ink transition-colors hover:bg-yama/90"
+                className="btn-accent"
                 onClick={() => onNavigate(config.nextPath)}
               >
                 {config.openButtonLabel ?? '次へ進む'}

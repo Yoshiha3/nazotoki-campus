@@ -38,7 +38,7 @@ export default function GoalStage({ playRecord, elapsedText, hints, onRestart })
         近畿大学工業高等専門学校の公式サイトへ進んでみよう。
       </p>
       <a
-        className="mt-2 inline-flex items-center justify-center rounded-lg bg-yama px-5.5 py-3 text-[15px] font-bold text-yama-ink no-underline transition-colors hover:bg-yama/90"
+        className="btn-accent mt-2 rounded-lg px-5.5 py-3 no-underline"
         href={KTC_URL}
         target="_blank"
         rel="noopener noreferrer"
